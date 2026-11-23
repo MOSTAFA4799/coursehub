@@ -1,0 +1,26 @@
+{% if show_form %}
+  {% if message %}
+    <div class="rounded-lg bg-green-50 p-4 text-sm text-green-800" role="status">{{ message }}</div>
+  {% else %}
+    <form class="space-y-4" hx-post="{% url 'email_token_login' %}" hx-swap="outerHTML" hx-target="this" method="post">
+      {% csrf_token %}
+      {% if error %}
+        <div class="rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">{{ error }}</div>
+      {% endif %}
+      <div>
+        <label for="{{ form.email.id_for_label }}" class="mb-2 block text-sm font-medium text-gray-900">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% for err in form.email.errors %}
+          <p class="mt-2 text-sm text-red-600">{{ err }}</p>
+        {% endfor %}
+      </div>
+      <button type="submit"
+              class="w-full rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
+        Send me a login link
+      </button>
+      <p class="text-xs text-gray-500">No password needed. We'll email you a link that works once.</p>
+    </form>
+  {% endif %}
+{% else %}
+  <div hx-get="{% url 'logout' %}" hx-trigger="revealed" hx-swap="outerHTML"></div>
+{% endif %}

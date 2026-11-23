@@ -1,0 +1,40 @@
+{% load django_htmx %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cloudinary-video-player@4.0.1/dist/player.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdn.jsdelivr.net/npm/cloudinary-video-player@4.0.1/dist/player.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% htmx_script %}
+<script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js" defer></script>
+
+<script>
+    function renderVideoElement(videoPlayerElement) {
+        const currentVideoId = videoPlayerElement.getAttribute('id')
+        const videoPlayerId = `${currentVideoId}-cou-${Math.random().toString(36).substr(2, 9)}`
+        videoPlayerElement.setAttribute('id', videoPlayerId)
+        const cloudName = videoPlayerElement.dataset.cloudName
+        const videoUrl = videoPlayerElement.dataset.videoUrl
+        const baseColor = videoPlayerElement.dataset.baseColor
+        if (cloudName && videoUrl) {
+            const cld = cloudinary.videoPlayer(videoPlayerId, {
+                cloudName: cloudName,
+                fluid: true,
+                colors: { base: baseColor, accent: '#db8226', text: '#fff' }
+            })
+            cld.source(videoUrl)
+        }
+    }
+
+    function renderAllVideos() {
+        const videoPlayerElements = document.querySelectorAll('video.cou-video')
+        for (const el of videoPlayerElements) {
+            renderVideoElement(el)
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAllVideos)
+
+    document.addEventListener('htmx:afterSettle', (e) => {
+        if (e.detail.elt.querySelector('[data-collapse-toggle], [data-dropdown-toggle], [data-modal-toggle]')) {
+            initFlowbite();
+        }
+    });
+</script>

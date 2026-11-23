@@ -1,0 +1,40 @@
+{% load static tailwind_tags %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="{% block meta-description %}Practical online courses in clinical research and microbiology.{% endblock meta-description %}" />
+    {% include "base/js.html" %}
+    <title>{% block head-title %}Course-Platform{% endblock head-title %}</title>
+    {% tailwind_css %}
+  </head>
+  <body class="flex min-h-screen flex-col bg-white pt-20 text-gray-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    {% include 'base/navbar.html' %}
+
+    {% if messages %}
+      <div class="mx-auto mt-4 w-full max-w-screen-xl px-4">
+        {% for message in messages %}
+          <div class="mb-3 rounded-lg p-4 text-sm {% if message.tags == 'error' %}bg-red-50 text-red-800{% elif message.tags == 'success' %}bg-green-50 text-green-800{% else %}bg-blue-50 text-blue-800{% endif %}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="flex-1">
+      {% block content %}
+      {% endblock content %}
+    </main>
+
+    <footer class="mt-16 border-t border-gray-200 bg-gray-50">
+      <div class="mx-auto flex max-w-screen-xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-gray-500 md:flex-row">
+        <span>&copy; {% now "Y" %} Course-Platform. All rights reserved.</span>
+        <div class="flex gap-6">
+          <a href="{% url 'course_list' %}" class="hover:text-blue-700 hover:underline">Courses</a>
+          <a href="{% url 'home' %}#about" class="hover:text-blue-700 hover:underline">About</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block head-title %}{{ object.title }} | Course-Platform{% endblock head-title %}
+{% block meta-description %}{{ object.description|striptags|truncatewords:25 }}{% endblock meta-description %}
+
+{% block content %}
+
+{# ================= COURSE HEADER ================= #}
+<section class="border-b border-gray-100 bg-gradient-to-b from-blue-50 to-white">
+  <div class="mx-auto max-w-screen-xl px-4 py-10">
+
+    <nav class="mb-6 text-sm text-gray-500" aria-label="Breadcrumb">
+      <a href="{% url 'course_list' %}" class="hover:text-blue-700 hover:underline">Courses</a>
+      <span class="mx-2">/</span>
+      <span class="text-gray-900" aria-current="page">{{ object.title }}</span>
+    </nav>
+
+    <div class="grid items-center gap-10 lg:grid-cols-2">
+      <div>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="rounded bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800">{{ object.get_course_category_display }}</span>
+          <span class="rounded bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+            {{ lessons_queryset|length }} lesson{{ lessons_queryset|length|pluralize }}
+          </span>
+          {% if object.access == "anyone" %}
+            <span class="rounded bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Free &amp; open</span>
+          {% elif object.access == "email_required" %}
+            <span class="rounded bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">Free with email sign-in</span>
+          {% else %}
+            <span class="rounded bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">Members only</span>
+          {% endif %}
+        </div>
+
+        <h1 class="mb-4 text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl lg:text-5xl">{{ object.title }}</h1>
+        <div class="mb-8 text-lg leading-relaxed text-gray-600">{{ object.description|linebreaks }}</div>
+
+        <div class="flex flex-col gap-3 sm:flex-row">
+          {% if first_lesson %}
+            <a href="{{ first_lesson.get_absolute_url }}"
+               class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-6 py-3 text-base font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300">
+              <svg class="me-2 h-4 w-4" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>
+              {% if has_access %}Start the course{% else %}Watch the first lesson{% endif %}
+            </a>
+          {% endif %}
+          {% if not has_access and object.access == "email_required" %}
+            <a href="{% url 'login_page' %}"
+               class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-6 py-3 text-base font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200">
+              Sign in to unlock all lessons
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        {% with display_image=object.get_display_image %}
+          {% if display_image %}
+            <img src="{{ display_image }}" alt="{{ object.title }}" class="w-full rounded-xl shadow-lg">
+          {% else %}
+            <div class="flex h-64 w-full md:h-80 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 shadow-lg">
+              <span class="text-7xl font-bold text-white/90">{{ object.title|first|upper }}</span>
+            </div>
+          {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= LESSONS ================= #}
+<section class="mx-auto max-w-screen-xl px-4 py-12">
+  <div class="mb-6 flex items-end justify-between">
+    <h2 class="text-2xl font-bold tracking-tight text-gray-900">Course content</h2>
+    {% if not has_access %}
+      <p class="text-sm text-gray-500">
+        <svg class="me-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+        Locked lessons need {% if object.access == "email_required" %}email sign-in{% else %}a member account{% endif %}
+      </p>
+    {% endif %}
+  </div>
+  {% include 'courses/snippets/lesson-list-display.html' with queryset=lessons_queryset has_access=has_access %}
+</section>
+
+{% endblock content %}
