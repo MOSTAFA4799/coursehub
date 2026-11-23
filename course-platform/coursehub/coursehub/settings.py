@@ -209,8 +209,27 @@ if ADMIN_USER_NAME and ADMIN_USER_EMAIL:
 CLOUDINARY_CLOUD_NAME = config("CLOUDINARY_CLOUD_NAME", default="")
 CLOUDINARY_PUBLIC_API_KEY = config("CLOUDINARY_PUBLIC_API_KEY", default="")
 CLOUDINARY_SECRET_API_KEY = config("CLOUDINARY_SECRET_API_KEY", default="")
-# Only on PythonAnywhere: http://proxy.server:3128
+CLOUDINARY_CLOUD_NAME = config("CLOUDINARY_CLOUD_NAME", default="")
+CLOUDINARY_PUBLIC_API_KEY = config("CLOUDINARY_PUBLIC_API_KEY", default="")
+CLOUDINARY_SECRET_API_KEY = config("CLOUDINARY_SECRET_API_KEY", default="")
+# Only on PythonAnywhere free accounts: http://proxy.server:3128
 CLOUDINARY_API_PROXY = config("CLOUDINARY_API_PROXY", default="")
+
+# Configure Cloudinary HERE (settings load before any app is imported).
+# The Cloudinary SDK creates its upload connection the moment
+# `cloudinary.uploader` is imported (by `cloudinary.models`), so the proxy
+# must already be set by then; configuring it later has no effect on uploads.
+import cloudinary  # noqa: E402
+
+_cloudinary_options = {
+    "cloud_name": CLOUDINARY_CLOUD_NAME,
+    "api_key": CLOUDINARY_PUBLIC_API_KEY,
+    "api_secret": CLOUDINARY_SECRET_API_KEY,
+    "secure": True,
+}
+if CLOUDINARY_API_PROXY:
+    _cloudinary_options["api_proxy"] = CLOUDINARY_API_PROXY
+cloudinary.config(**_cloudinary_options)
 
 
 # ---------------------------------------------------------------------------
