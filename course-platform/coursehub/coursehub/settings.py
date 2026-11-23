@@ -209,6 +209,8 @@ if ADMIN_USER_NAME and ADMIN_USER_EMAIL:
 CLOUDINARY_CLOUD_NAME = config("CLOUDINARY_CLOUD_NAME", default="")
 CLOUDINARY_PUBLIC_API_KEY = config("CLOUDINARY_PUBLIC_API_KEY", default="")
 CLOUDINARY_SECRET_API_KEY = config("CLOUDINARY_SECRET_API_KEY", default="")
+# Only on PythonAnywhere: http://proxy.server:3128
+CLOUDINARY_API_PROXY = config("CLOUDINARY_API_PROXY", default="")
 
 
 # ---------------------------------------------------------------------------
